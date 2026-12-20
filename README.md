@@ -61,7 +61,7 @@ The full list of what did not work is in [13-what-failed.md](findings/13-what-fa
 - **Probes** are questions asked to a character after a scene. A "leak" means the answer uses knowledge the scenario says the character does not have.
 - **"dev" and "holdout" cards.** Mechanisms were built on public RisuRealm cards of the "dev" half; final numbers come from the "holdout" halves.
 - **Models.** Unless named, they are 2026 models reached through OpenRouter: gpt-5.6-luna, GLM 5.3 Flash, DeepSeek V4 Flash, Claude Haiku 5.5, Gemma 4, Kimi K2.6, Qwen 3.7 Flash, and Claude Opus 5.5 in December.
-- **What is not here.** Raw run data, chat transcripts, and texts of third-party cards (copyrighted) are not included, so the numbers cannot be re-derived from this archive alone. The engine and test bench are published separately as the Roleplay Orchestrator application.
+- **What is not here.** Raw run data, chat transcripts, and texts of third-party cards (copyrighted) are not included, so the numbers cannot be re-derived from this archive alone. The engine and test bench are published separately: [roleplay-orchestrator](https://github.com/roleplay-orchestrator/roleplay-orchestrator).
 
 ## License
 
