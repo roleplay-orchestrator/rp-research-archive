@@ -1,0 +1,708 @@
+[
+ {
+  "findings": [
+   {
+    "claim": "Antislop (Paech et al., ICLR 2026) is the main primary source on slop. It defines slop as patterns over-represented in LLM text versus a human baseline, with frequency ratio rho(p)=f_LLM/f_human. Some patterns are over 1,000x more frequent than in human text.",
+    "evidence": "Peer-reviewed, measured on gemma-3-12b, Mistral-Small-3.2 and Llama-3.3-70B, 2,000 Reddit writing-prompt outputs per model. Human baseline is wordfreq for words and Reddit creative writing plus Project Gutenberg for n-grams (stopwords removed). Gemma-3-12b examples: 'elara' 85,513x, 'unsettlingly' 3,833x, 'shimmered' 2,882x, trigram 'heart hammered ribs' 1,192x.",
+    "sources": [
+     "https://arxiv.org/abs/2510.15061",
+     "https://iclr.cc/virtual/2026/poster/10008156"
+    ],
+    "confidence": "high"
+   },
+   {
+    "claim": "Slop fingerprints are model- and version-specific, so a fixed global banlist ages quickly. Across 67 models, 'flickered' is in the top-120 over-represented words of 98.5% of models, and the trigram 'voice barely whisper' is in the top-40 of 68.7%. Yet fingerprints cluster by model family and differ between families.",
+    "evidence": "Antislop appendix G/K (67 models). Graphite (9 models, 10k human vs 90k AI articles): 65% of tells are unique to one model family, and 55-72% are unique to one version within a family. Sun et al. (ICML 2025) classify the source LLM at 97.1% accuracy, with the signal rooted in word-level distributions.",
+    "sources": [
+     "https://arxiv.org/pdf/2510.15061v1",
+     "https://graphite.io/five-percent/research/ai-tells",
+     "https://arxiv.org/abs/2502.12150"
+    ],
+    "confidence": "high"
+   },
+   {
+    "claim": "Training-time and sampling-time suppression work far better than token banning or DPO, but need weights or logprob access. The Antislop sampler (backtracking) hit 100% suppression at 2k-8k patterns with a slight quality gain. FTPO reached about 83-92% suppression with near-baseline quality. DPO reached about 81-82% suppression but degraded quality and longform writing.",
+    "evidence": "Antislop Table 2 (gemma-3-12b): FTPO 2k: ban 92.4%, diversity 101, longform 47.5 vs baseline 51.3. DPO 8k: diversity 73.9, longform 26.9, writing quality 54.6 vs 67.8. Token banning becomes unusable around 2k entries, and throughput falls 69% at 1k banlist (vLLM backtracking). Llama-3.3-70B FTPO reached only 66% suppression with LoRA on lm_head only.",
+    "sources": [
+     "https://arxiv.org/pdf/2510.15061v1",
+     "https://arxiv.org/abs/2510.15061"
+    ],
+    "confidence": "high"
+   },
+   {
+    "claim": "EQ-Bench Creative Writing v3 is a single-turn short-story benchmark and explicitly not a roleplay eval. The headline metric is normalized Elo from pairwise judging. Slop and repetition are computed from text, not by the judge, and do not feed the Elo.",
+    "evidence": "Official repo README. Setup is 32 prompts x 3 iterations, temp 0.7, min_p 0.1, judge Claude Sonnet 4.6 (recommended for parity), Glicko-2 with margin weighting, outputs truncated to 4,000 chars, and both A/B orders. About $10 per model. Judge self-bias, positivity bias, stylistic preference and 'slop bias' are listed as NOT controlled. Anchors: deepseek-r1=1500, ministral-3b=200.",
+    "sources": [
+     "https://github.com/EQ-bench/creative-writing-bench",
+     "https://raw.githubusercontent.com/EQ-bench/creative-writing-bench/main/README.md",
+     "https://eqbench.com/creative_writing.html"
+    ],
+    "confidence": "high"
+   },
+   {
+    "claim": "The EQ-Bench slop score is a text-matching metric, not an LLM judgment. The leaderboard describes a 60% slop-words / 25% 'not-x-but-y' contrast patterns / 15% slop-trigrams composite, with lists built by the slop-forensics toolkit from 10 models' outputs versus human text. The repo code computes a per-1000-word index.",
+    "evidence": "eqbench.com slop page states the 60/25/15 composite. The repo core/metrics.py has an older index (first 600 entries of slop_phrase_prob_adjustments.json weighted by 1-p) and a newer one: (word_hits + 2*bigram_hits + 8*trigram_hits)/words*1000, using slop_list.json, slop_list_bigrams.json and slop_list_trigrams.json (trigram file has 200 entries). The repo file shows no not-x-but-y detector, so the composite on the live page is likely a newer implementation. The lists are domain-specific to creative-writing prompts.",
+    "sources": [
+     "https://eqbench.com/slop-score.html",
+     "https://raw.githubusercontent.com/EQ-bench/creative-writing-bench/main/core/metrics.py",
+     "https://pkg.go.dev/github.com/lemon07r/SlopScoreTool",
+     "https://raw.githubusercontent.com/EQ-bench/creative-writing-bench/main/data/slop_list_trigrams.json"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "Longform variant: the Longform Creative Writing benchmark has the model plan and revise a story, then write 8 turns of about 1,000 words. It adds Repetition and Degradation (last chapter vs first) columns. Slop and length are shown but do not affect the 0-100 score. EQ-Bench 4 is a 16-turn persona roleplay emotional-intelligence test (120 personas), the closest official roleplay variant.",
+    "evidence": "Pages and repo README. Longform judge is Claude Sonnet 4.6 since v1.11 (2026-02-19), with 14 rubric dimensions (8 positive, 6 flaws such as cliches, purple prose, tell-don't-show). A penalty applies to chapters overusing one-sentence paragraphs. EQ-Bench 4 Elo uses a 3-judge panel (Gemini 3.1 Pro Preview, GPT-5.5, Claude Opus 4.6). Position bias varies by judge: roughly 70% for Gemini, 55% for Opus, neutral for GPT-5.5. Live leaderboard tables did not render in my fetches.",
+    "sources": [
+     "https://eqbench.com/creative_writing_longform.html",
+     "https://github.com/EQ-bench/longform-writing-bench",
+     "https://eqbench.com/"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "2026 leaderboard snapshot (aggregator import of eqbench CW v3, 2026-07-15; lower slop is better). The Claude family and the newest GPT models have the lowest slop. Older and chat-tuned models are about 15-21. Small open models are 57-68. Slop and Elo are only loosely correlated.",
+    "evidence": "Slop: Sonnet 4.6 9.90, 'Claude Fable 5' 10.28, Opus 4.7 11.09, GPT-5 11.41, Sonnet 5 11.60, 'GPT-5.6 Sol' 11.68, Opus 4.6 12.12, GPT-5.4 12.20, GPT-5.5 13.10, GLM-5.2 13.11, Opus 4.8 13.16, Kimi-K2.6 13.30; Opus 4.5 16.23, Sonnet 4.5 16.07, GPT-5.2 16.80, o3 17.33, GPT-5.3 Chat 20.93; worst Gemma-2-9B 67.68, Mistral-Small-3.x 62. Elo top: GPT-5.6 Sol 2208, Fable 5 2156, Opus 4.7 2083, GPT-5.5 1954, Sonnet 4.6 1895 (lowest slop yet rank 10). Top-8 rubric scores cluster at 16.2-17.0. This is a third-party table, not the live eqbench page.",
+    "sources": [
+     "https://benchmarklist.com/benchmarks/creative_writing_v3/",
+     "https://eqbench.com/"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "Word-level over-representation in LLM text is real, large and mainly produced by instruction tuning/RLHF, not pretraining data. Base models track human rates; instruct models deviate.",
+    "evidence": "Kobak et al. (Science Advances 2025): excess words ('delves', 'showcasing', 'underscores') in up to 13.5% of 2024 PubMed abstracts. Reinhart et al. (PNAS 2025): Llama 3 base within about 90-100% of human rates on present participles/nominalizations, instruct models 2-5x on participial clauses and 1.5-2x on nominalizations. GPT-4o 'camaraderie' about 160x, 'tapestry' about 150x, 'palpable' about 145x, 'intricate' about 120x human. Juzek & Ward (COLING 2025): found no support for architecture/data explanations; RLHF 'consistent' but not proven.",
+    "sources": [
+     "https://arxiv.org/abs/2406.07016v5",
+     "https://arxiv.org/html/2410.16107v1",
+     "https://arxiv.org/html/2412.11385v1"
+    ],
+    "confidence": "high"
+   },
+   {
+    "claim": "Structural tics are measured by regex or n-gram frameworks, and they behave differently from words. 'Not X, but Y' is about 6.3x human in some models (Antislop) and stays high in the newest models. The em dash is highly model-specific and already being tuned out. Sentence-length uniformity is reported qualitatively.",
+    "evidence": "Antislop ships a 5-regex blocklist for the 'not x, but y' family. Qwen3-4b with regex backtracking drops from baseline to 0.00 hits per 1k chars. Graphite (Sept-Oct 2026): GPT-6 Astra corrective framing about 12x human ('not simply' 157x). Opus 5.5 'rather than simply' 32x, 'is more than a _ it' 98x. Opus 5.5 em dashes 0.015 per 1k words (Opus 5: 2.92). AI sentence-length variation is lower than human, with no number given. Freeburg (arXiv 2603.27006): human em-dash mean 3.23 per 1k words (range 0.33-17.12) vs models 0-10.6. I found no rigorous tricolon/rule-of-three measurement beyond Wikipedia's descriptive list.",
+    "sources": [
+     "https://arxiv.org/pdf/2510.15061v1",
+     "https://graphite.io/five-percent/research/ai-tells",
+     "https://graphite.io/five-percent/research/ai-tells-opus-5-5-update",
+     "https://arxiv.org/html/2603.27006v1"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "Prompting alone only partly works, and its effect is highly model-dependent. For a single token-like tic (em dash) an explicit ban is near-fully obeyed by frontier models but not by older ones. For diffuse cliches and style it does not remove the problem.",
+    "evidence": "Freeburg: after a no-markdown instruction plus an explicit 'do not use em dashes', Claude Opus 4.6 and GPT-5.4 reached 0, but GPT-4.1 kept 3.86 per 1k words (6.97 in 5,000-word texts) and DeepSeek V3 kept 1.57. Chakrabarty et al. (CHI 2025): cliches persisted in generated text despite explicit avoid instructions. Chakrabarty/Ginsburg/Dhillon 2025: in-context style prompting outputs were flagged as AI 97% of the time vs 3% after fine-tuning, and cliche density mediated the gap. Antislop cites the 'pink elephant' problem but does not measure a prompt-only baseline.",
+    "sources": [
+     "https://arxiv.org/html/2603.27006v1",
+     "https://arxiv.org/abs/2409.14509",
+     "https://arxiv.org/html/2510.13939v3",
+     "https://arxiv.org/pdf/2510.15061v1"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "Evidence that a banned-phrase list in the prompt backfires (pink elephant) is mostly anecdotal. I found no controlled study of banned-list system prompts for fiction slop, so this is an open gap we can fill with our own harness.",
+    "evidence": "Castricato et al. (arXiv 2402.07896) show that naming a topic in the prompt raises the chance the model mentions it (Llama-2 era). A Medium/daily.dev post reports 29 vs 17 generic phrases with vs without a banned list over 10 scenarios (model unspecified, no peer review). A Habr single-run Gemini test found that banning 'not X, but Y' dropped contrast-dependent content. A SillyTavern preset author reports 'never' wording was read as a wishlist by weaker models. n is tiny in all of these.",
+    "sources": [
+     "https://arxiv.org/pdf/2402.07896",
+     "https://daily.dev/posts/the-banned-phrase-list-made-my-ai-worse-here-s-why-a7gs6bnbf",
+     "https://habr.com/en/articles/1032620/"
+    ],
+    "confidence": "low"
+   },
+   {
+    "claim": "Human expert judgment and the automated leaderboards disagree, so slop score and Elo should be treated as proxies, not truth. Verbalized Sampling (a training-free prompt) raises output diversity but does not target word-level tics.",
+    "evidence": "Surge's Hemingway-bench (5,000+ blind pairwise comparisons by professional writers) reports that EQ-Bench's older Claude 3.7-based autograder agreed with experts only 43% of the time. Its top 3 were Gemini 3 Flash, Gemini 3 Pro and Claude Opus 4.5, which is not the EQ-Bench order. Judgemark v4 scores judges only on separability: combined_sep = 0.5*omega-squared + 0.5*mean |Cliff's delta|. Verbalized Sampling (arXiv 2510.01171) claims 1.6-2.1x diversity over direct prompting in creative writing (abstract only; preprint).",
+    "sources": [
+     "https://surgehq.ai/blog/hemingway-bench-ai-writing-leaderboard",
+     "https://eqbench.com/judgemark-v4.html",
+     "https://arxiv.org/abs/2510.01171"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "techniques": [
+   {
+    "name": "Antislop sampler (generate, detect banned string/regex, backtrack, resample)",
+    "how": "Inference-time: after each validation pass, find the earliest banned span (words, phrases, or regex such as the 'not x, but y' family), backtrack to its first token, down-weight it, and resample from cached top-logprobs. ban-strength 0..1+, with 100 or more effectively a hard ban. Handles 8k patterns. Repo: sam-paech/antislop-sampler.",
+    "evidence_strength": "Strong (peer-reviewed ICLR 2026): 100% suppression at 2k-8k patterns with a slight quality gain on gemma-3-12b; regex mode gave 0.00 hits.",
+    "works_via_openrouter_api": "No. It needs token-level logprob/resampling control. The closest substitute is application-level: generate the whole turn, scan with the same regexes, then regenerate the offending sentence or paragraph."
+   },
+   {
+    "name": "FTPO fine-tune (Final Token Preference Optimization)",
+    "how": "Train only on the final-token preference pairs where a banned pattern appeared, with soft-touch regularization toward the reference model. Banlists of 1k-8k. Beats DPO on quality retention.",
+    "evidence_strength": "Strong but limited to 12B-70B open models: 83-92% suppression, diversity 95-102% of baseline, DPO 74-92%.",
+    "works_via_openrouter_api": "No. It needs weights. It would only matter if we later host an open model, or use a community antislop-tuned checkpoint."
+   },
+   {
+    "name": "Generate, regex/n-gram scan, targeted rewrite or regenerate (application-level guard)",
+    "how": "After the writer returns a turn, scan with: not-x-but-y regexes (Antislop appendix L), the EQ-Bench-style slop word/bigram/trigram lists, an em-dash count, and a tricolon heuristic. If hits exceed a threshold, re-ask for only the flagged sentences with a positive rewrite instruction, or resample the turn. Cap retries at 1-2 to bound cost.",
+    "evidence_strength": "Moderate. The regex layer is validated inside the sampler. Edit-based revision improves LLM prose per Chakrabarty et al. CHI 2025 (LAMP corpus, 1,057 edited paragraphs). The rewrite-pass cost/benefit in an RP setting is untested.",
+    "works_via_openrouter_api": "Yes, plain chat-completions; the cost is extra tokens/latency."
+   },
+   {
+    "name": "Short, model-specific banlist from measured over-representation (rather than a generic 500-item list)",
+    "how": "For our chosen writer model, generate about 100-200 turns, compute word/trigram frequency ratios versus a human baseline (wordfreq plus a fiction corpus; require the pattern in at least 3 independent prompts, as Antislop does), and put the top 20-60 offenders into the system prompt as a short avoid-list. Pair each with a concrete positive alternative.",
+    "evidence_strength": "Weak-to-moderate. Freeburg shows explicit bans work for frontier models on a single tic. The pink-elephant backfire is only anecdotal. Not tested for lists.",
+    "works_via_openrouter_api": "Yes."
+   },
+   {
+    "name": "Positive style specification with human exemplars",
+    "how": "Replace most 'don't' rules with a short concrete style brief (sentence-rhythm targets, concrete nouns, plain dialogue tags, scene-specific sensory choice) plus 3-5 short human-written fiction samples of the target register. Reserve explicit bans for a few hard offenders.",
+    "evidence_strength": "Weak. A practitioner claim only (Medium post: 3-5 positive examples instead of bans). In-context style prompting alone was flagged 97% by AI detectors in Chakrabarty et al., so it will not fully fix it.",
+    "works_via_openrouter_api": "Yes."
+   },
+   {
+    "name": "Select the writer model by slop score and quality together",
+    "how": "Use EQ-Bench CW v3 Elo and slop plus the Longform slop/repetition/degradation columns as a prior, then confirm on our own RP transcripts. As of the July 2026 snapshot, the lowest-slop models are Claude Sonnet 4.6 (9.90), Fable 5, Opus 4.7, GPT-5 and Sonnet 5 (all 11.6 or lower). Open-weight GLM-5.2 (13.1) and Kimi-K2.6 (13.3) are the best open models seen.",
+    "evidence_strength": "Moderate: measured on a public benchmark (but a third-party table, and the benchmark is not a roleplay eval).",
+    "works_via_openrouter_api": "Yes."
+   },
+   {
+    "name": "Best-of-N / candidate reranking by slop scorer",
+    "how": "Sample 2-4 candidate turns (or ask for several via a Verbalized-Sampling-style prompt), score each with the local slop index plus tic regexes, and pick the lowest-slop candidate that passes the consistency checks.",
+    "evidence_strength": "Weak: the pieces are individually supported (VS diversity gain; slop index is cheap), the combination is our hypothesis.",
+    "works_via_openrouter_api": "Yes, at N times the output cost; n>1 or parallel calls."
+   },
+   {
+    "name": "Logit_bias token bans at API level",
+    "how": "Pass logit_bias with -100 for individual tokens (e.g., 'Elara', 'Kael', 'delve').",
+    "evidence_strength": "Strong that it does not scale: Antislop shows collateral damage and unusability at about 2k entries because bans hit word-prefix tokens.",
+    "works_via_openrouter_api": "Partly. Supported only on some providers/models, and only token-level (no phrases). Usable for a handful of names at most."
+   },
+   {
+    "name": "Seed injection for names/settings to avoid attractor names",
+    "how": "Have the orchestrator pick character and place names from a random pool (or the user's setting) and pass them in, rather than letting the writer invent them. The sampler default list bans names such as elara, kael, lyra, eldoria, elias, oakhaven, whisperwood.",
+    "evidence_strength": "Inferred from measured data: names are among the highest ratios (elara 85,513x), but the prompt-side fix is untested.",
+    "works_via_openrouter_api": "Yes."
+   },
+   {
+    "name": "Fine-tune on human prose for style (author-style SFT)",
+    "how": "Chakrabarty et al. fine-tuned on an author's books (median cost about $81 per author) and expert readers then preferred the output.",
+    "evidence_strength": "Strong in its niche but a preprint, and about style mimicry rather than RP game-mastering.",
+    "works_via_openrouter_api": "No."
+   }
+  ],
+  "testable_hypotheses": [
+   "H1: A short, per-model avoid-list (20-60 measured top offenders) in the system prompt cuts the EQ-Bench-style slop index by 25% or more versus no list, while a long generic list (200+ items) gives no gain or a worse score (pink-elephant effect). Test: 3 arms x 30 turns on the same game states, local slop scorer plus blind pairwise judge.",
+   "H2: A positive style brief with 3-5 human exemplars matches or beats the avoid-list on slop count without lowering pairwise judge preference or in-world consistency, and the two combined are best.",
+   "H3: The generate, regex-scan, targeted-rewrite loop with 1-2 retries removes 80% or more of 'not X, but Y' hits and top-trigram hits for under 1.5x token cost, with no judge-quality drop.",
+   "H4: Tic rate rises with turn index in long games (self-reinforcement from the model's own earlier prose in context). Test: tic rate and Repetition per turn bucket over 40+ turns, with and without compacting or rewriting old narration in the history.",
+   "H5: Writer-model choice dominates prompting. The lowest-slop writer with no anti-slop prompt beats a high-slop writer (slop score above 15) with the full anti-slop prompt on the slop index, at equal judged quality.",
+   "H6: Hard-banning 'not X, but Y' harms coherence where contrast is needed, while a rate cap (about 1 per 1,000 words, enforced by the scan loop) keeps coherence and removes the tic's repetitive feel."
+  ],
+  "metrics": [
+   "EQ-Bench slop score: leaderboard composite 60% slop words / 25% not-x-but-y contrast patterns / 15% slop trigrams (lists from slop-forensics); the repo index is (word_hits + 2*bigram_hits + 8*trigram_hits)/words*1000.",
+   "Antislop frequency ratio rho(p)=f_LLM(p)/f_human(p) (wordfreq for words; Reddit creative writing plus Gutenberg for n-grams, stopwords removed, pattern required in at least 3 prompts), and banlist suppression % relative to baseline.",
+   "Antislop lexical-diversity composite (MATTR-500, Root-TTR, HD-D, Distinct-1/2/3, length-controlled, baseline=100), plus a GPT-5-judged writing-quality rubric and a Sonnet-judged longform (about 30k tokens) rubric.",
+   "Occurrences per 1k characters of the 'not x, but y' regex family (5 regexes in Antislop appendix L); em dashes (U+2014) per 1k words (human mean 3.23, range 0.33-17.12 per Freeburg).",
+   "EQ-Bench Creative Writing v3: normalized Elo (Glicko-2, pairwise, both orders, Sonnet 4.6 judge, 32 prompts x 3) plus rubric score; slop and repetition reported separately and not part of the Elo.",
+   "Longform Creative Writing: 0-100 score over 14 criteria (6 negative incl. cliches, purple prose, tell-don't-show), Repetition, Degradation (last vs first chapter), Slop, Length.",
+   "Graphite 'tells': words/phrases/frames at 2x or more the human rate, Cohen's d for stylistic features, Jensen-Shannon divergence of unigrams vs human, and an LLM-scored 0-100 'mannered prose' score.",
+   "Judgemark v4 separability: combined_sep = 0.5*omega-squared + 0.5*mean |Cliff's delta|, reported as combined_sep/0.75 on 0-100, with prompt-bootstrap 95% CI (for choosing a judge)."
+  ],
+  "phrase_list": [
+   "[Antislop Table 1, gemma-3-12b ratio vs human] elara 85,513x; unsettlingly 3,833x; shimmered 2,882x; stammered 2,043x",
+   "[Antislop Table 1 trigrams] heart hammered ribs 1,192x; voice trembling slightly 731x; said voice devoid 693x; felt profound sense 550x",
+   "[Antislop Table 4, share of 67 models with the word in top-120] flickered 98.5%; flicker 94%; flickering 92.5%; leaned 82%; muttered 82%; gaze 81%; grinned 81%; containment 78%; gestured 78%; addendum 75%",
+   "[Antislop Table 4, continued] murmured; nodded; glint; hesitated; whispered; blinked; hummed; faintly; leans; unreadable (62-73% of models)",
+   "[Antislop Table 5, trigrams, stopwords removed, % of 67 models] voice barely whisper 68.7%; said voice low 61.2%; air thick scent 49.3%; took deep breath 44.8%; smile playing lips 43.3%",
+   "[Antislop Table 5, continued] something else something; voice barely audible; take deep breath; could shake feeling; eyes never leaving; casting long shadows; something else entirely; heart pounding chest; one last time; spreading across face; long shadows across (19-38%)",
+   "[Antislop paper, text] voice barely above a whisper; a profound sense; names Elara and Kael; mistral-small-3.1 produced 102 'eyes never leaving' and 62 'voice barely whisper' in 96 prompts",
+   "[Antislop paper, regex family] It's not X, it's Y (about 6.3x human in some models); not just/only/merely X but Y; wasn't X, it was Y; no longer just X, it's Y; not X, but Y",
+   "[Antislop sampler default list slop_phrase_prob_adjustments.json, about 517 entries] symphony; testament to; kaleidoscope; delve/delving/delved; tapestry/tapestries; weave/wove/weaving; orchestra of; dance of; a dance of; world of; bustling; labyrinthine",
+   "[Antislop default list, continued] barely above a whisper; barely a whisper; maybe, just maybe; perhaps, just perhaps; maybe that was enough; that was enough; was only just beginning; they would face it together; a reminder; shivers down; shiver up; ministrations; thrummed; flickered",
+   "[Antislop default list, continued] rasped; bioluminescent; glinting; twinkled; nodded; nestled; moth to a flame; canvas; eyes glinted; camaraderie; humble abode; cold and calculating; eyes never leaving; body and soul; palpable; depths; chuckles darkly",
+   "[Antislop default list, names] elara; elysia; numeria; lyra; eira; eldoria; atheria; oakhaven; whisperwood; zephyria; elian; elias; kael; jaxon; ravenswood; moonwhisper; aria; eitan; aisha",
+   "[EQ-Bench slop_list_trigrams.json, 200 entries, first] voice barely whisper; took deep breath; could help feel; heart pounding chest; said voice barely; help feel sense; said voice low; voice barely audible; asked voice barely; could shake feeling",
+   "[EQ-Bench slop_list_trigrams.json, continued] casting long shadows; could help wonder; said voice steady; air thick scent; sun dipped horizon; smile playing lips; days turned weeks; chill run spine; felt like eternity; shiver run spine; spreading across face; leaned back chair",
+   "[EQ-Bench slop_list_trigrams.json, continued] breath caught throat; room fell silent; trying make sense; said voice trembling; something else entirely; words hung air; brow furrowed concentration; challenges lay ahead; voice low rumble; sun began set; sent shiver spine",
+   "[EQ-Bench slop_list_trigrams.json, continued] end end end; voice trembling slightly; eyes never leaving; growing sense unease; door creaked open; air hung thick; heart skipped beat; made way back; took step back; felt strange sense; could feel weight",
+   "[EQ-Bench slop_list.json, words, alphabetical start of about 1,000] absently; abuzz; ached; acrid; agonizing; agonizingly; animatedly; arcane; arced; ashen; audible; barked; bated; beckoned; bellowed; bewildered; billowing; bioluminescent; blankly; blinked",
+   "[EQ-Bench slop_list.json, continued] blurted; boomed; brow; brushstroke; bustled; bustling; buzzed; cackled; cacophony; plus dozens of invented fantasy names (aelara, aethera, aldric, alaric, amara, anya, asmodeus, caelan)",
+   "[Reinhart et al. PNAS 2025, GPT-4o vs human] camaraderie ~162-171x; tapestry ~147-155x; palpable ~145x; intricate ~119-129x; Llama-3 instruct: unease ~63-101x, palpable ~47x",
+   "[Reinhart et al., grammar] present participial clauses 2-5x human; nominalizations 1.5-2x; 'that'-clauses as subjects 1.7-3.3x; phrasal coordination 1.4-1.9x; agentless passives about 0.5x",
+   "[Kobak et al. Science Advances 2025, excess words in PubMed abstracts] delves; showcasing; underscores; potential; findings; critical",
+   "[Wikipedia 'Signs of AI writing' AI vocabulary] additionally; align with; boasts; bolstered; crucial; deep dive; delve; emphasizing; enduring; enhance; fostering; garner; highlight (verb); interplay; intricate; key (adj); landscape (abstract); meticulous; pivotal; robust; showcase; tapestry; testament; underscore; valuable; vibrant",
+   "[Wikipedia, promotional/significance] nestled; in the heart of; stands as; serves as; is a testament to; a pivotal role; indelible mark; deeply rooted; rich; profound; groundbreaking; renowned; diverse array",
+   "[Wikipedia, structure] negative parallelisms (Not only... but also; It's not just..., it's...; no..., no..., just...); 'Not X, but Y' / 'Y rather than X'; rule of three; trailing present-participle (-ing) clauses; em dashes; 'Despite its... faces several challenges'",
+   "[Sukino SillyTavern banned phrases, RP-oriented, for KoboldCpp phrase-ban only] couldn't help but; could not help but; knuckles turning white; knuckles whitening; barely above a whisper; chuckles darkly; knowing smile; husky voice",
+   "[Sukino list, continued] little did she/he/they know; life would never be the same; mind, body, and soul; body and soul; maybe, just maybe; maybe that was enough; important to remember that; ministrations; kaleidoscope; cacophony; delve; depths; humble abode; cold and calculating",
+   "[Sukino list, eyes family] eyes alight/gleam/glint/glow/sparkl-/twinkl-/full; evident in her/his/their eyes; half-lidded eyes; long lashes; air was filled with; dimly lit; for what felt like; for what seemed like; despite herself/himself; felt a mix of",
+   "[Graphite 2026, measured multiples of human rate, newest models] 'not simply' 157x (GPT-6 Astra); 'the _ is not simply' 576x; 'matters because' 357x (Astra), 132x (Claude); 'rather than merely' 160x (Claude); 'is not just a _ it is' 153x (Gemini 3.1 Pro)",
+   "[Graphite 2026, continued] 'is more than a _ it' 98x and 'rather than simply' 32x (Opus 5.5); 'another dimension' 117x; 'ultimately this' 78x; 'without requiring' 70x; 'dependable' 59x; 'deliberate' 26x; 'profound' 25x; 'incredibly' (Gemini intensifier)",
+   "[stop-slop skill, hardikpandya, non-fiction oriented] Here's the thing; The uncomfortable truth is; Let me be clear; Let that sink in; Full stop; Make no mistake; At its core; It's worth noting; In a world where; Plot twist; Think about it; And that's okay",
+   "[stop-slop adverbs/structures] really; just; literally; genuinely; honestly; simply; actually; deeply; truly; fundamentally; inevitably; Not X. Because Y.; It wasn't X. It wasn't Y. It was Z.; stops being X and starts being Y; short staccato fragments ('X. And Y. And Z.'); three-item lists"
+  ],
+  "topic": "slop-research"
+ },
+ {
+  "findings": [
+   {
+    "claim": "Slop is measurable and largely shared across models: some n-grams are >1000x more frequent in LLM prose than in human text, and the same ones recur across ~67 models (\"flickered\" in 98.5% of top lists, \"voice barely whisper\" 68.7%, \"air thick scent\" 49.3%). The \"It's not X, it's Y\" construction is ~6.3x human rate in some models.",
+    "evidence": "Measured: frequency ratio vs wordfreq/Reddit-creative/Gutenberg baseline, 2,000 outputs per model; profiled gemma-3-12b mainly, Appendix G covers 67 models.",
+    "sources": [
+     "https://arxiv.org/html/2510.15061v2",
+     "https://arxiv.org/abs/2510.15061"
+    ],
+    "confidence": "high"
+   },
+   {
+    "claim": "The claim that 'negative instructions backfire' is asserted widely but NOT shown by a controlled RP test. The Antislop paper only cites the pink-elephant problem ('limited efficacy and may induce a backfire effect') without an experiment. The one measured counter-datum (non-RP, coding-assistant chat) shows a ban list plus a reply-shape rule cut style violations 11.1 to 1.1 per 1k words (-90%), but the 'X, not Y' reframe fell only 33% (0.84 to 0.56).",
+    "evidence": "Paper assertion with no prompt-vs-prompt numbers; claude-terse is author-run, 12 prompts, 1 run each, LLM judge, Opus 5.5 (out of domain). HN/practitioner reports are anecdotal.",
+    "sources": [
+     "https://arxiv.org/html/2510.15061v2",
+     "https://github.com/lowenbjer/claude-terse",
+     "https://news.ycombinator.com/item?id=48892043"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "Community and vendor consensus: state the desired behavior (the 'door') instead of or alongside the ban. Anthropic: 'Tell Claude what to do instead of what not to do'; 'Positive examples of the communication style you want tend to be more effective than instructions about what not to do.' Lucid Loom dropped most negative prompting ('the Wall, then the Door') and calls ban lists a feedback loop. Slop Guard advises naming a replacement behavior and mentioning each banned word only once.",
+    "evidence": "Vendor docs plus several preset authors; no A/B numbers. One tiny uncontrolled test (10 scenarios, 29 generic phrases with a ban list vs 17 without) exists only as a summary of a Medium post.",
+    "sources": [
+     "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+     "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5",
+     "https://lucid.cards/posts/study-of-loom",
+     "https://github.com/inathael-58/SillyTavern-Slop-Guard"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "Banning a phrase tends to produce a substitute (whack-a-mole) rather than fresh prose. Users report 'smoking gun' banned then used and corrected; a CLAUDE.md ban on 'load-bearing' ignored; the suggested fix is a second pass. Anthropic's own frontend anti-slop snippet admits that after banning Inter/Arial the model 'still tend[s] to converge on common choices (Space Grotesk)'.",
+    "evidence": "Anecdotes (HN threads) plus one vendor-doc admission; not quantified. Antislop says two ban iterations 'catch most slop' but gives no recurrence rate.",
+    "sources": [
+     "https://news.ycombinator.com/item?id=48892043",
+     "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+     "https://arxiv.org/html/2510.15061v2"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "With API models the strong tools (DRY/XTC/min_p/logit_bias/antislop backtracking) are mostly unavailable. On OpenRouter's public model list (fetched 2026-10-10) none of the 31 Anthropic, 32 Gemini or 8 xAI models lists logit_bias, min_p, repetition/frequency/presence penalty; DeepSeek (11/15), Kimi (5/8), Qwen (23/42), Llama (8/8) list logit_bias, and GLM only partly. Even where logit_bias exists it is per-token: the antislop-sampler README calls it ineffective because slop phrases are multi-token, and token banning collapses (quality 28/100 at 8k patterns, unusable ~2k).",
+    "evidence": "Measured from API metadata (counts of supported_parameters) plus paper/README statements.",
+    "sources": [
+     "https://openrouter.ai/api/v1/models",
+     "https://github.com/sam-paech/antislop-sampler",
+     "https://arxiv.org/html/2510.15061v2"
+    ],
+    "confidence": "high"
+   },
+   {
+    "claim": "Preset-level anti-slop blocks are ubiquitous (Freaky Frankenstein 'Anti-Slop Nuke', Stab's EDH Writing Guidelines, Wandlight, Chatfill II, Writer's Block) but reported results are mixed and unmeasured. Users of FF 4.0 split: 'I don't feel the antislop filters tbh' (still 'warm wave' phrasing) vs 'does seem more human'. Chatfill's author says its anti-parroting rule reduces NPCs echoing the user 'though not completely'; GLM echoing ('Nice?' then 'You like it?') is called a known model flaw that Stab's preset only partly fixes.",
+    "evidence": "Author changelogs and Reddit comments (anecdote). No benchmarks from preset authors.",
+    "sources": [
+     "https://reddit.sentinel-team.org/posts/1s2c7re/snapshots/2026-03-28T06%3A03%3A10.30156Z",
+     "https://reddit.sentinel-team.org/posts/1r6gy3p/snapshots/2026-02-27T16%3A12%3A57.42274Z",
+     "https://github.com/Casus-B/Casus-custom-Chatfill-II",
+     "https://raw.githubusercontent.com/Zorgonatis/Stabs-EDH/main/README.md"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "Abstract style labels are weak instructions; concrete, mechanical ones are favored. Chatfill II removed 'purple prose' and 'cliche' because they are 'too abstract for the AI to interpret in a fruitful way' and split banned words from banned constructions. Stab's uses 'plain, concrete language and physical details'. Writer's Block bans thought-verbs and says 'Describe what does happen, not what doesn't.'",
+    "evidence": "Preset-author changelog reasoning (anecdotal, one author for the 'too abstract' claim).",
+    "sources": [
+     "https://github.com/Casus-B/Casus-custom-Chatfill-II",
+     "https://github.com/deiomo/Writer-s-Block-Unlimited/tree/main",
+     "https://raw.githubusercontent.com/Zorgonatis/Stabs-EDH/main/README.md"
+    ],
+    "confidence": "low"
+   },
+   {
+    "claim": "Exemplar-based prompting without prohibitions can drive targeted patterns to zero in generated data, but a model-level tic can survive. Trouper-v2 SFT data made with 'voice examples, no prohibitions' showed 0.00/turn for 5 tracked patterns (e.g. 'Not X, just Y', 'ghost of a smile') across 2,980 records, yet the model still opens ~1 in 7 outputs with light/sound imagery ('casting long shadows across').",
+    "evidence": "Single model card, slop-forensics measurement; a fine-tuned 12B, not an API model.",
+    "sources": [
+     "https://huggingface.co/DarwinAnim8or/Trouper-v2-12b"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "Few-shot human writing helps style imitation but with diminishing returns: 5 shots clearly beat zero-shot, while 2 to 10 examples barely changed results, and LLMs still do not close the gap on implicit styles. A SillyTavern commenter reports short example blocks get copied near-verbatim (anecdote).",
+    "evidence": "Measured on authorship attribution/AI-detector metrics (arXiv 2509.14543), not slop frequency; copying claim is a single Reddit comment seen in search results only.",
+    "sources": [
+     "https://arxiv.org/html/2509.14543v1",
+     "https://reddit.sentinel-team.org/posts/1r5ht2f/snapshots/2026-02-27T16%3A12%3A57.42274Z"
+    ],
+    "confidence": "low"
+   },
+   {
+    "claim": "Slop in the chat history reinforces itself, so cleaning stored messages matters. Slop Guard edits the saved message after generation so the phrase does not stay in context; Reddit advice is to reset or delete chats with several repetitive messages. Wandlight's 'Fresh Ink Only' (no restating/paraphrasing the previous turn) and Writer's Block's 'No repeating details in previous turns' target the same loop.",
+    "evidence": "Design rationale and anecdotes; not measured.",
+    "sources": [
+     "https://github.com/inathael-58/SillyTavern-Slop-Guard",
+     "https://github.com/MentallyQuill/ST-Wandlight",
+     "https://github.com/deiomo/Writer-s-Block-Unlimited/tree/main"
+    ],
+    "confidence": "low"
+   },
+   {
+    "claim": "Post-hoc editing helps but is not a free lunch. Expert writers preferred Writer-edited > LLM-edited > LLM-generated; a fine-tuned span-edit loop with best-of-20 selection by a writing-quality reward model was preferred 66% of the time (rank 1.58 vs 2.26 for the first draft). Generic LLM judges are poor at this (GPT-4o zero-shot 40.9% on the WQ benchmark, below the 50% chance level). Prompt-only 'deslop' skills warn that rewriting reintroduces tics ('less about X than Y'), so rescan after rewriting.",
+    "evidence": "Peer-reviewed-style preprints with expert ratings (LAMP-based); 'rewrite reintroduces' is a skill-author note seen in search results only.",
+    "sources": [
+     "https://arxiv.org/html/2504.07532v1",
+     "https://arxiv.org/html/2409.14509v5",
+     "https://skillselion.com/skills/practicalswan/agent-skills/avoid-ai-writing"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "I found no tested wording for the 'ends every reply with a question/summary line' tic. Closest community rules are structural: Stab's 'enforces STOP before resolution moments' plus optional Stop-And-Pass; Writer's Block 'Scenes may end mid-tension... Characters don't need the last clever line'; Wandlight 'Fresh Ink Only'. Generic ChatGPT-style advice is to state the next step as a fact and stop (claude-terse: 'The last sentence is a fact').",
+    "evidence": "Untested prompt text from presets; no before/after rates reported.",
+    "sources": [
+     "https://raw.githubusercontent.com/Zorgonatis/Stabs-EDH/main/README.md",
+     "https://github.com/deiomo/Writer-s-Block-Unlimited/tree/main",
+     "https://github.com/lowenbjer/claude-terse"
+    ],
+    "confidence": "low"
+   }
+  ],
+  "techniques": [
+   {
+    "name": "Positive replacement rules (Wall then Door)",
+    "how": "For each tic write what the prose should do instead, and name the banned item at most once. Excerpts: 'Describe what does happen, not what doesn't.'; 'if you want to convey jealousy, show it through actions' (Slop Guard); 'plain, concrete language and physical details' (Stab's); 'Render the state itself rather than announcing that a character had it.' (Writer's Block).",
+    "evidence_strength": "Vendor docs plus multiple preset authors; no controlled A/B",
+    "works_via_openrouter_api": "yes - plain system-prompt text"
+   },
+   {
+    "name": "Short, per-model targeted ban list in one late position",
+    "how": "Profile the specific model, ban only its top ~10-30 recurring items (e.g. Gemini 'possessively', DeepSeek dry-laugh, GLM echo), keep each once, place near the end of the prompt (Wandlight puts all anti-slop rules in one post-history prompt at depth 0 'where the model pays the most attention'). Avoid 200-entry lists in the prompt (Lucid Loom: ban lists 'create a feedback loop').",
+    "evidence_strength": "claude-terse measured -90% violations (non-RP, author-run) but substitution anecdotes; partial",
+    "works_via_openrouter_api": "yes"
+   },
+   {
+    "name": "Structural rules instead of phrase lists",
+    "how": "Ban constructions, not strings: 'No Negative parallelism (\"not [X] but [Y]\")'; no epanorthosis ('It was X. Not Y.'); no thought-verbs (felt/realized/knew); 'Characters should not repeat or parrot {{user}} input or dialogue'; 'Every response begins with new content. No restating, paraphrasing, or summarizing the previous turn.'; 'Leaving a thread open is preferable to closing it early.'",
+    "evidence_strength": "Preset-author practice; the 'not X but Y' structure is the stubbornest (-33% only in claude-terse), so pair with detection",
+    "works_via_openrouter_api": "yes"
+   },
+   {
+    "name": "Client-side detect, then clean or regenerate (API analogue of the antislop sampler)",
+    "how": "Scan each reply with a blocklist plus regexes (Antislop Appendix L has 5 regexes for 'not x, but y'; EQ-Bench slop-score uses 10 surface plus 35 POS-tagged patterns; also em-dash count, last-sentence '?' check, n-gram overlap with the player's last message). On a hit, regenerate only the flagged sentence/paragraph or run a targeted rewrite, rescan, and store the cleaned text in history. Slop Guard does the cleanup variant in SillyTavern.",
+    "evidence_strength": "Sampler form gets 100% suppression of 'It's not X, it's Y' with regex backtracking (paper); the retry-loop form is plausible but unmeasured",
+    "works_via_openrouter_api": "yes - needs no logits, costs extra calls/latency"
+   },
+   {
+    "name": "Editor second pass (span-level rewrite)",
+    "how": "A separate editor call: identify problematic spans (awkward word choice, exposition, clichés, repeated items), rewrite only those spans, keep facts unchanged; optionally sample N candidates and pick via a judge. Then rescan for new tics.",
+    "evidence_strength": "Expert preference evidence (66% for best-of-20 edit) but with a fine-tuned editor and trained reward model; prompt-only version untested",
+    "works_via_openrouter_api": "partly - editor and N-sampling work; a good reward model is not available off the shelf (generic LLM judges are near chance on writing quality)"
+   },
+   {
+    "name": "Exemplar voice samples instead of prohibitions",
+    "how": "3-5 short human-written passages in the target register, plus matching the prompt's own register to the desired output (Anthropic: removing markdown from the prompt reduces markdown in output). Trouper-v2 generated its data with 'voice examples, no prohibitions'. Watch for verbatim copying; label examples clearly.",
+    "evidence_strength": "Weak to moderate (model card plus style-imitation paper; no direct slop A/B)",
+    "works_via_openrouter_api": "yes"
+   },
+   {
+    "name": "History hygiene",
+    "how": "Strip or replace flagged phrases in earlier assistant turns before they go back into context; drop repeated openers; summarise instead of keeping many near-identical turns.",
+    "evidence_strength": "Design rationale and anecdote",
+    "works_via_openrouter_api": "yes"
+   },
+   {
+    "name": "Per-model slop profiling",
+    "how": "Generate ~100-300 neutral scenes per model, compare n-grams to a human baseline (slop-forensics / EQ-Bench slop-score: 60% slop words, 25% not-X-but-Y, 15% trigrams) and build model-specific lists from what actually recurs, rather than copying generic lists (Sukino's ~259-entry KoboldCpp list is for phrase-level banning, not prompts).",
+    "evidence_strength": "Method well documented; lists are model- and domain-specific per the authors",
+    "works_via_openrouter_api": "yes - offline analysis"
+   },
+   {
+    "name": "Sampler-level options where the model allows",
+    "how": "logit_bias (single-token only), min_p, repetition/frequency penalties on DeepSeek/Kimi/Qwen/Llama-class endpoints; ~200-entry logit-bias list in Wandlight. Not available for Claude/Gemini on OpenRouter.",
+    "evidence_strength": "Token banning degrades badly at scale (28/100 at 8k) and misses multi-token phrases",
+    "works_via_openrouter_api": "partly - model-dependent, and tokenizer-specific IDs required"
+   },
+   {
+    "name": "Keep instruction tone calm; avoid shouting",
+    "how": "Anthropic notes Opus 4.5/4.6 respond more strongly to system prompts and advises dialing back 'CRITICAL/MUST' style emphasis; heavy caps on anti-slop rules may over-trigger or distort tone.",
+    "evidence_strength": "Vendor guidance for coding/tool use; RP effect unverified",
+    "works_via_openrouter_api": "yes"
+   }
+  ],
+  "testable_hypotheses": [
+   "H1: A prompt with ~10 structural/positive rules plus a short per-model ban list beats a 100+ phrase ban list on slop hits per 1k words (blocklist + regex) and on EQ-Bench-style slop score, over >=20 turns x 3 seeds per model, with no rise in new tics.",
+   "H2: Naming banned phrases in the prompt raises their frequency (pink elephant) versus an equivalent positive-only prompt; test none vs. listed once vs. listed three times on the same scenes and model.",
+   "H3: A regex detector plus single-paragraph regenerate removes >=80% of 'not X, but Y', em-dash overuse and closing-question endings at <=1.3x token cost, and a rescan shows substituted tics (e.g. 'less about X than Y') stay rare.",
+   "H4: Replacing flagged phrases in earlier assistant turns lowers repeated n-grams and slop recurrence over 40+ turns compared with leaving the history untouched.",
+   "H5: An anti-echo rule ('Fresh Ink Only' / no parroting) cuts NPC-reply overlap with the player's last message, and an 'end on a fact/beat' rule cuts '?'-final replies, versus no rule; measure by overlap and last-sentence checks.",
+   "H6: Three voice exemplars with no prohibitions match the rule-based prompt on slop score but raise verbatim copying from the exemplars; check n-gram overlap with the examples."
+  ],
+  "metrics": [
+   "EQ-Bench Slop Score (weights 60% slop words, 25% not-X-but-Y patterns, 15% slop trigrams) via sam-paech/slop-score",
+   "Per-pattern frequency ratio vs human baseline, rho(p)=f_LLM/f_human (Antislop), plus hits per 1k words for a custom blocklist and regexes",
+   "Repeated bigram/trigram rate across turns, MATTR-500 lexical diversity, repetition score (slop-forensics)",
+   "LLM-judge style violations per 1k words against an explicit rule list, with human spot-check (claude-terse style)",
+   "Echo rate: n-gram overlap between an NPC reply and the player's previous message; share of replies whose last sentence ends in '?' or 'What do you do'",
+   "Pairwise human or expert preference, or a writing-quality reward model (WQRM, 74.3% on the WQ benchmark)"
+  ],
+  "phrase_list": [
+   "flickered | Antislop App. G, in 98.5% of 67 models' top lists",
+   "voice barely (above a) whisper | Antislop App. G, 68.7% of models",
+   "said voice low | Antislop App. G, 61.2%",
+   "air thick (with) scent / the air is thick | Antislop App. G 49.3%; Sukino list",
+   "heart hammered (against his) ribs | Antislop Table 1",
+   "voice trembling slightly | Antislop Table 1",
+   "felt (a) profound sense | Antislop Table 1",
+   "said voice devoid | Antislop Table 1",
+   "shimmered | Antislop Table 1",
+   "stammered | Antislop Table 1",
+   "unsettlingly | Antislop Table 1",
+   "Elara (character name) | Antislop Table 1",
+   "not X, but Y / It's not X, it's Y | Antislop, EQ-Bench slop-score, Wikipedia Signs of AI writing",
+   "shivers down (her/his) spine | Stab's EDH README, FF 4.0 post, Sukino-style lists",
+   "ozone | Stab's EDH README",
+   "husky voice(s) | Sukino list, FF 4.0 post",
+   "the words hit ___ like a warm wave | Reddit user feedback on FF 4.0",
+   "knuckles whitening | Sukino list, rpwithai",
+   "swallowed hard | Sukino list",
+   "takes a deep breath | Sukino list",
+   "knowing smile | Sukino list",
+   "smirk playing on her lips | Sukino list",
+   "half-lidded eyes | Sukino list",
+   "eyes glint | Sukino list",
+   "couldn't help but / could not help but | Sukino list",
+   "torn between | Sukino list",
+   "palpable | Sukino list",
+   "the weight of | Sukino list; LAMP edits paper ('weight of')",
+   "sense of | LAMP edits paper",
+   "mix of (X and Y) | LAMP edits paper",
+   "unspoken | LAMP edits paper, ~15% of LLM responses",
+   "what felt like an eternity | Sukino list",
+   "the night is still young | Sukino list",
+   "moth to a flame | Sukino list",
+   "dimly lit | Sukino list",
+   "iridescent | Sukino list",
+   "kaleidoscope | Sukino list",
+   "with reckless abandon | Sukino list",
+   "the game is on | Sukino list",
+   "the scene shifts | Sukino list",
+   "siren's call | Sukino list",
+   "threatens to consume | Sukino list",
+   "ethereal beauty | Sukino list",
+   "humble abode | Sukino list",
+   "delve | Sukino list; Wikipedia Signs of AI writing",
+   "tapestry / rich tapestry / tapestry of | Sukino list; Wikipedia",
+   "testament to | Sukino list; Wikipedia",
+   "symphony of | Sukino list",
+   "vibrant, rich, profound, nestled, in the heart of | Wikipedia Signs of AI writing (promotional-tone words)",
+   "glints / glinted | Trouper-v2 model card (most repeated)",
+   "exhales | Trouper-v2 model card",
+   "flickers | Trouper-v2 model card",
+   "casting long shadows across | Trouper-v2 model card, ~1 in 7 outputs",
+   "ghost of a smile | Trouper-v2 model card",
+   "almost / nearly a smile | Trouper-v2 model card",
+   "not unkind | Trouper-v2 model card",
+   "Not X, just Y | Trouper-v2 model card",
+   "nodded, leaned, whispered, widened | Trouper-v2 model card (Cydonia-24B top repeated)",
+   "hums, creaks, buzzes (light/sound imagery openers) | Trouper-v2 model card",
+   "possessively | Slop Guard README (Gemini)",
+   "dry laugh (DeepSeek) | Slop Guard README",
+   "mouth opens. Closes. | Writer's Block Unlimited",
+   "felt / realized / knew / understood (thought-verbs) | Writer's Block Unlimited",
+   "hollow atmosphere, unnamed feelings, sentient architecture, convenient pathetic fallacy | Wandlight (Quill Standard)",
+   "reification | Chatfill II 5.2",
+   "em dash overuse | Wikipedia Signs of AI writing; claude-terse",
+   "rule-of-three lists | Wikipedia Signs of AI writing",
+   "rigid 'Despite its... faces challenges... future lies in' closing formula | Wikipedia Signs of AI writing",
+   "echoing the user's words as separate lines ('Nice?' / 'You like it?') | Reddit r/SillyTavernAI GLM thread",
+   "as an AI / a reminder | Sukino list",
+   "load-bearing | HN threads (Claude, non-RP)"
+  ],
+  "topic": "slop-community"
+ },
+ {
+  "findings": [
+   {
+    "claim": "Effective context is far shorter than the advertised window, and it shrinks sharply when the question does not literally match the text. NoLiMa: GPT-4.1 goes 97.0 -> 79.8 at 32K (effective length 16K); GPT-4o 99.3 -> 69.7 (effective 8K); Claude 3.5 Sonnet 87.6 -> 29.8 (effective 4K); Llama 3.3 70B is already 81.5 at 4K and 42.7 at 32K (effective 2K). RULER finds most models fall below threshold before their claimed length (Mistral-Large-2411 96.4 at 4K -> 48.1 at 128K; Llama3.1-70B 94.8 at 32K -> 66.6 at 128K). The classic position effect is real on old models but weaker on new ones: Lost in the Middle (2023) has GPT-3.5-Turbo at 75.8% with the answer first, 53.8% in the middle (below its 56.1% closed-book score), 63.2% last; Chroma (2025) found no notable needle-position effect on recent models.",
+    "evidence": "Author-run benchmarks (Adobe ICML 2025, NVIDIA RULER, Stanford TACL 2024, Chroma 2025). Most models measured are 2023-early 2025, and the thresholds differ between the benchmarks.",
+    "sources": [
+     "https://github.com/adobe-research/NoLiMa",
+     "https://github.com/NVIDIA/RULER",
+     "https://arxiv.org/html/2307.03172",
+     "https://www.trychroma.com/research/context-rot"
+    ],
+    "confidence": "high"
+   },
+   {
+    "claim": "Newer models hold up much better, but not evenly. On MRCR v2 8-needle in 2026 the results run from about 93% (Opus 4.6 at 256K), 85% (Sonnet 4.6 and Gemini 3.1 Pro at 128K) and 77% (GPT-5.2, Gemini 3 Pro at 128K) down to 45% (Gemini 3 Pro at 256K) and 24-26% (Gemini 3/3.1 Pro at 1M). A 200-turn RP is roughly 100-150K tokens, so it sits where frontier models are still around 75-90% on a hard multi-fact retrieval test. Cheaper and open models are probably worse at that length (untested here).",
+    "evidence": "Secondary aggregator blogs quoting vendor and llm-stats numbers. The sources themselves warn that reasoning settings and aggregation differ, so the scores are not comparable across sources. Direction is consistent, exact values are not.",
+    "sources": [
+     "https://yage.ai/share/long-context-benchmark-en-20260315.html",
+     "https://ofox.ai/blog/long-context-llm-benchmarks-200k-tokens-2026/"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "Story-specific long-context comprehension (character, chronology and implied-fact tracking, closest to RP) varies hugely between models even at 16K tokens. Fiction.liveBench 16K scores: GPT-5 (medium) 97.2, Grok 4 94.4, Gemini 2.5 Pro (Jun preview) 91.7, Kimi K2.5 86.1, DeepSeek V3.2 Exp 83.3, Claude Opus 4 61.1, GLM 4.5 58.3, DeepSeek V3.1 52.8, Claude Sonnet 4 46.9, Llama 4 Maverick 46.2, Llama 3.3 70B 33.3. Thinking variants beat non-thinking siblings by a wide margin: Claude 3.7 Sonnet 83.3 (8K thinking) vs 50.0, Gemini 2.5 Flash 77.8 vs 47.2.",
+    "evidence": "A leaderboard snapshot (data through Jan 2026) from a third-party mirror. The set is small (36 questions on 30 stories), so single scores are noisy. Whether each entry is a reasoning variant is only partly known.",
+    "sources": [
+     "https://llmrun.dev/benchmark/fiction-livebench?show=all",
+     "https://epoch.ai/benchmarks/fictionlivebench"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "Feeding the whole history costs accuracy compared with feeding only the needed facts, even inside the window. LongMemEval_S (about 115K tokens): GPT-4o scores 0.870 with only the evidence sessions and 0.606 with the full history, and Llama 3.1 and Phi-3 lose 30-60%. In Chroma's LongMemEval slice, all 18 models did better on focused prompts (about 300 tokens) than on full prompts (about 113K tokens). Thinking modes help but do not close the gap. Claude models mostly lose by abstaining. Topically similar distractors hurt more, and shuffled haystacks were easier than coherent ones. An RP history is coherent, same-topic text, which is the hard case.",
+    "evidence": "Peer-reviewed benchmark (ICLR 2025) plus an independent 18-model technical report (Chroma, July 2025). Numeric per-model gaps for the Chroma LongMemEval run were not in the page text I read.",
+    "sources": [
+     "https://arxiv.org/html/2410.10813",
+     "https://www.trychroma.com/research/context-rot"
+    ],
+    "confidence": "high"
+   },
+   {
+    "claim": "Multi-turn interaction itself degrades reliability, not just length. In 'LLMs Get Lost in Multi-Turn Conversation', the same information revealed over several turns instead of in one prompt drops performance by an average of 39% (15 models, 200K+ simulated conversations). Aptitude falls only about 16%, but unreliability (90th minus 10th percentile) rises 112%. Putting all the shards in one prompt (concat) retains 95.1% of full-prompt performance, so the loss is not missing information. Models make early assumptions, over-rely on them and do not recover. Temperature 0 does not fix it. The authors' advice is to consolidate the facts and restart in a fresh context.",
+    "evidence": "Large controlled simulation across 15 models on six generation tasks (code, math, SQL and similar). Not RP or prose, so transfer is by analogy. The pattern fits a GM that commits to an invented fact in an early turn and then rides on it.",
+    "sources": [
+     "https://arxiv.org/html/2505.06120",
+     "https://arxiv.org/abs/2505.06120"
+    ],
+    "confidence": "high"
+   },
+   {
+    "claim": "Whether memory beats full history depends on session length. At LoCoMo size (about 16-26K tokens), the full context wins on accuracy: judge score 72.9 vs Mem0 66.9, Zep 66.0, LangMem 58.1, OpenAI memory 52.9, A-Mem 48.4, best RAG 61.0. Full context uses about 26K tokens against 1.8K and about 17s p95 latency against 1.4s. At LongMemEval_S size (about 115K), retrieval or structured memory wins: Zep(GPT-4o) 71.2-72.3 vs GPT-4o full context 60.2-60.6, and Zep retrieves about 2% of the context. A reasoning model on full context (o4-mini) reaches 72.8, matching Zep. GPT-4.1 with its 1M window scored only 56.7, below GPT-4o-mini. The crossover is somewhere between about 25K and 115K tokens, and it moves with model quality.",
+    "evidence": "Mem0's own paper and Zep's own blog (both vendors, self-run harnesses, small per-category samples). Direction is plausible and consistent with the independent LongMemEval gap, but the exact numbers are not neutral.",
+    "sources": [
+     "https://arxiv.org/html/2504.19413",
+     "https://www.getzep.com/blog/gpt-4-1-and-o4-mini-is-openai-overselling-long-context/",
+     "https://arxiv.org/html/2410.10813"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "Free-text summaries lose exactly the specifics RP needs (names, numbers, promises), while extracted fact statements ('observations') hold up better. LoCoMo, ACL 2024: RAG over observations scores 41.4 F1, over raw dialog 31.7, over session summaries 32.5, long-context GPT-3.5-16k 37.8, humans 87.9. The authors say session summaries did not help even with high recall, probably because information is lost in conversion. A manual check of recursive-summary memories found under 10% inaccurate content: fabricated facts, wrong causal or referential links, dropped details. SillyTavern's own docs warn that summaries may lose details or hallucinate and should be checked by hand. Anthropic recommends tuning a compaction prompt for recall first and precision second, because over-aggressive compaction drops subtle details.",
+    "evidence": "Two academic papers (2023-24, older models), the official SillyTavern docs and Anthropic engineering guidance. No study I found measures how summary errors compound over many recursive rounds. The under-10% figure is a single final-snapshot check.",
+    "sources": [
+     "https://arxiv.org/html/2402.17753",
+     "https://arxiv.org/pdf/2308.15022",
+     "https://docs.sillytavern.app/extensions/summarize/",
+     "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "Retrieval design details have measurable effects. LongMemEval: indexing individual rounds beats whole sessions, and adding extracted facts to the index keys gives about +9.4% recall@k and +5.4% QA accuracy (round Recall@5 0.582 -> 0.644). Time-aware query filtering gives +11.3% temporal recall for rounds, but needs a strong LLM (Llama 3.1 8B did poorly). Reading strategy matters: Chain-of-Note plus JSON-formatted memory items was best, and a poor reading strategy alone can cost up to 10 points even with perfect retrieval. Commercial assistants were far below the same model reading offline (ChatGPT 0.577 and Coze 0.330 vs GPT-4o offline 0.918).",
+    "evidence": "ICLR 2025 paper, controlled ablations, GPT-4o as reader.",
+    "sources": [
+     "https://arxiv.org/html/2410.10813"
+    ],
+    "confidence": "high"
+   },
+   {
+    "claim": "Agentic search over the raw transcript can rival purpose-built memory pipelines. Letta's gpt-4o-mini agent, with grep, semantic search, open and close over the LoCoMo transcript saved as a file, scored 74.0% vs Mem0's self-reported 68.5%. The authors' point is that whether the agent knows when and how to query matters more than the storage mechanism. LoCoMo has no knowledge-update questions, so it does not test changed facts.",
+    "evidence": "Letta's own blog (vendor, partially autonomous setup with tool rules, Mem0's number was not re-run). Treat it as suggestive, not as proof.",
+    "sources": [
+     "https://www.letta.com/blog/benchmarking-ai-agent-memory"
+    ],
+    "confidence": "low"
+   },
+   {
+    "claim": "What RP front-ends do, and what users report. SillyTavern's built-in Summarize runs every X messages or words and stores one rolling summary in chat metadata. qvink MessageSummarize summarizes each message separately with a short-term/long-term split and no embeddings. MemoryBooks turns marked scenes into editable lorebook entries and hides old messages. Vector Storage retrieves chat chunks by similarity. AI Dungeon pairs auto-summary with an embedding-based Memory Bank ranked against the latest action; its budget is roughly 25% story cards, 50% history (75% without the Memory Bank), 25% Memory Bank. NovelAI places Author's Note closer to the latest text than Memory, and lorebook entries fire on keywords. Character.ai uses about 15 pinned messages. Community advice: keep rolling summaries short (outcomes and motivations), keep lorebooks for static canon, summarize about every 50 messages and hide the summarized turns, and put key facts in constant entries. Reported failures: vector recall makes characters omniscient (OpenVault's critique), chunks arrive ranked by similarity rather than chronology, defaults ship switched off or stale, and heavy pinning makes bots fixate.",
+    "evidence": "Mostly anecdote: README files, blogs and Reddit snapshots. The only first-party sources are the SillyTavern docs, qvink and MemoryBooks READMEs, and Latitude's help pages as seen in search results. No front-end publishes accuracy numbers.",
+    "sources": [
+     "https://github.com/qvink/SillyTavern-MessageSummarize",
+     "https://docs.sillytavern.app/extensions/summarize/",
+     "https://github.com/aikohanasaki/SillyTavern-MemoryBooks",
+     "https://latitudegames.notion.site/39c9c77873304481b0f1ea0491703539"
+    ],
+    "confidence": "low"
+   },
+   {
+    "claim": "Persona and instruction drift sets in within a few rounds. Persona drift paper: LLaMA2-chat-70B shows significant drift within 8 rounds, and GPT-3.5-16k still loses about 10% stability. Attention to the system prompt falls between turns. Repeating the system prompt works in long conversations but eats context. The proposed split-softmax is not usable through a chat API. The practical lever through an API is re-injecting the key rules and character sheet close to the end of the prompt, which is what Author's Note and depth-injection do in front-ends.",
+    "evidence": "A COLM 2024 paper on older models (Llama2-70B, GPT-3.5). The attention-decay link is correlational. Whether current frontier models drift the same way is untested in what I found. I found no study that measures verbal tics or repetition rising with turn count in human-LLM RP, only the self-reinforcement mechanism.",
+    "sources": [
+     "https://arxiv.org/html/2402.10962v1",
+     "https://docs.sillytavern.app/extensions/summarize/"
+    ],
+    "confidence": "medium"
+   },
+   {
+    "claim": "How others measure long-session consistency. (a) Fact-recall probes: LongMemEval and LoCoMo ask QA questions about earlier turns and score them with an LLM judge, in categories such as multi-session, temporal, knowledge update and abstention. LoCoMo found models lag humans by about 56% overall and 73% on temporal questions. (b) Contradiction checking: ConStory-Bench (2,000 prompts, 5 error categories, 19 subtypes) uses an LLM checker that must quote the contradicting passages. Errors were most common in factual and temporal dimensions, clustered mid-narrative and in high-entropy passages. (c) RP-specific: MiniMax role-play-bench runs 100-turn self-play sessions judged in 20-turn chunks, flags what does not fit instead of rating against an ideal, and covers character confusion, spatial errors, pronoun confusion, speaking for the user and stagnation. (d) Persona probes: a fixed probe question every round with deterministic scoring.",
+    "evidence": "Published benchmarks. None of them reports a clean score-versus-turn-count curve for RP: MiniMax's page gives no per-turn trend, and ConStory gives no numeric rates in its abstract.",
+    "sources": [
+     "https://arxiv.org/abs/2603.05890",
+     "https://huggingface.co/datasets/MiniMaxAI/role-play-bench/blob/main/README.md",
+     "https://arxiv.org/html/2402.17753",
+     "https://arxiv.org/html/2402.10962v1"
+    ],
+    "confidence": "medium"
+   }
+  ],
+  "techniques": [
+   {
+    "name": "Ledger of extracted facts plus last-K turns verbatim (observation memory)",
+    "how": "After each turn, a cheap low-temperature call extracts atomic statements (who knows what, items, promises, locations, time, NPC attitudes, changes to earlier facts) and updates a canonical state or ledger. Each prompt contains: system rules, the ledger, a short rolling arc summary, and the last K turns verbatim, instead of the full history. Store fact statements, not free prose.",
+    "evidence_strength": "Moderate. LoCoMo shows observations beat session summaries (41.4 vs 32.5 F1). LongMemEval shows fact-augmented keys help (+5.4% QA). Zep-style structured memory beat full context at 115K in vendor runs. Nothing is tested on RP specifically.",
+    "works_via_openrouter_api": "yes. Plain chat-completions calls only. It adds one extra cheap call per turn."
+   },
+   {
+    "name": "Snowball or recap: restate established facts every turn",
+    "how": "Put the full list of currently established facts and open threads at the end of the prompt (near the latest user message) on every turn, and refresh it as facts change. This is the multi-turn paper's 'snowball' condition, applied to the ledger.",
+    "evidence_strength": "Moderate. Snowball recovers about 15-20% of the multi-turn gap on GPT-4o and GPT-4o-mini. Recap (applied on the final turn) helped more. Those are non-RP tasks.",
+    "works_via_openrouter_api": "yes. Pure prompt construction. It costs tokens each turn, and the end-of-prompt block can invalidate prompt caching."
+   },
+   {
+    "name": "Rolling summary built recall-first, from the previous summary plus the new chunk",
+    "how": "Every N turns (about 10-20), regenerate the summary from the previous summary and the new chunk at temperature 0 on a separate cheap profile. Tune the prompt in two passes: first maximize recall of names, numbers, promises and unresolved threads, then trim. Keep the summary short (outcomes and motivations), and keep it separate from the static canon. Allow manual review or rollback. Source of this setup: SillyTavern docs, qvink and Anthropic compaction guidance.",
+    "evidence_strength": "Weak to moderate. Wang et al. report under 10% inaccurate content. LoCoMo shows session summaries add little over raw retrieval. The risks are information loss and unmeasured compounding errors.",
+    "works_via_openrouter_api": "yes."
+   },
+   {
+    "name": "Round-level retrieval with fact-augmented keys, time filter and structured reading",
+    "how": "Index single turns (not sessions or chunks), and add extracted facts to each key. Tag turns with in-fiction time and filter by time when the query is temporal. Give the model retrieved items as JSON with a short 'note, then answer' step. Chronological order matters, so re-sort retrieved items by time. Add POV tags to avoid omniscient characters.",
+    "evidence_strength": "Strong for the retrieval ablations (LongMemEval, ICLR 2025). The POV-filter idea comes from OpenVault and LoreVault's own docs (unmeasured).",
+    "works_via_openrouter_api": "partly. The generation side is plain chat. It needs an embedding source (a local or hosted embedding model) and your own index, and time extraction needs a strong model."
+   },
+   {
+    "name": "Periodic consolidate-and-restart of the context",
+    "how": "At milestones (for example every 30-50 turns), have the model consolidate everything established into the ledger, then rebuild the prompt from the system rules, the ledger and the last few turns, dropping the old raw prose. This is the multi-turn paper's own advice for a conversation that has gone wrong.",
+    "evidence_strength": "Moderate (author recommendation backed by the 39% degradation result, not tested as an intervention in RP).",
+    "works_via_openrouter_api": "yes."
+   },
+   {
+    "name": "Re-inject GM rules and character sheet near the end of the prompt",
+    "how": "Duplicate the few critical rules (voice, anti-leak rules, current character state) at a shallow depth, like Author's Note or depth injection, so they sit close to the latest turn. Keep the block short to limit the context cost that makes full system-prompt repetition expensive.",
+    "evidence_strength": "Moderate for the problem (persona drift within 8 rounds, attention to the system prompt decays) and for repetition as a fix (the persona drift paper). Not measured on current models.",
+    "works_via_openrouter_api": "yes."
+   },
+   {
+    "name": "Use a reasoning or thinking pass for the state-tracking step",
+    "how": "Run the ledger-update or consistency-check call on a reasoning-capable model or with reasoning enabled, even if the prose is written by a non-reasoning model. Optionally have a checker compare the draft to the ledger and flag contradictions with quoted evidence before output.",
+    "evidence_strength": "Moderate. Fiction.liveBench shows large gaps between thinking and non-thinking siblings (83.3 vs 50.0 and 77.8 vs 47.2). Chroma shows thinking improves LongMemEval but does not close the gap.",
+    "works_via_openrouter_api": "yes. Many OpenRouter models expose a reasoning parameter. Availability differs per model."
+   },
+   {
+    "name": "Agentic transcript search (grep or semantic search tool) for old details",
+    "how": "Give the engine a search tool over the full transcript or ledger and let it query iteratively before narrating anything that depends on an old fact, as in Letta's filesystem agent. A cheaper variant is a pre-turn 'what do I need to look up' call.",
+    "evidence_strength": "Weak. A single vendor claim (74.0% vs 68.5%) on LoCoMo, which has no knowledge-update questions.",
+    "works_via_openrouter_api": "partly. It needs tool calling, which many but not all OpenRouter models support. A prompt-only pre-lookup call works anywhere."
+   },
+   {
+    "name": "Separate cheap summarizer profile at temperature 0 with no repetition penalty",
+    "how": "Following the qvink README, use a dedicated model or connection for summaries at temperature 0, use {{user}} and {{char}} names, avoid asking for word counts (LLMs miscount), and strip reasoning text from the summary.",
+    "evidence_strength": "Anecdotal (extension author's recommendations).",
+    "works_via_openrouter_api": "yes."
+   }
+  ],
+  "testable_hypotheses": [
+   "H1: Even for a model with a long window, fact-recall probes about turns 1-20 asked at turn 60-100 are less accurate with full verbatim history than with ledger + last-K turns. Run the same scripted session, then ask 20-30 probes, including changed-fact (knowledge-update) and false-premise (abstention) probes. Expect the gap to grow with turn count and to be larger for cheaper models.",
+   "H2: Ledger + last-K turns >= full history on probe accuracy and contradiction count from about turn 60 on, at a fraction of the tokens. Free-text rolling summary alone is worse than the ledger on specifics (names, numbers, promises). Compare four arms: full history, summary only, ledger only, ledger + last-K.",
+   "H3: Restating the ledger at the end of every prompt (snowball) cuts contradictions more than showing it once at the start or as a one-time summary, and consolidate-and-restart at turn 40-50 beats continuing the raw history.",
+   "H4: Model choice and reasoning mode dominate strategy at equal turn count. A frontier model and a thinking variant keep probe accuracy through 100 turns on full history, while cheap non-thinking models need the ledger by turn 40. Run the same session on 2-3 OpenRouter models, with and without reasoning on the state-update step.",
+   "H5: Contradictions concentrate in factual and temporal dimensions (names, numbers, who knows what, timeline), not in tone, so a per-turn checker on those dimensions will catch most of them.",
+   "H6: Verbal tics and repeated phrasing grow with turn count because the model imitates its own earlier output. Replacing old GM prose with ledger and summary after about turn 20 lowers the n-gram repeat rate in later turns compared with full verbatim history."
+  ],
+  "metrics": [
+   "Fact-recall probe accuracy (LongMemEval/LoCoMo style): scripted questions about earlier turns scored by an LLM judge, split by single-fact, multi-session, temporal, knowledge-update (latest value wins) and abstention or false-premise questions.",
+   "Contradiction rate per 20-turn chunk, found by a ConStory-Checker-style LLM checker that must quote both conflicting passages, bucketed into timeline, character, world rules, facts and style. Optionally count MiniMax-style negative flags (character confusion, spatial errors, pronoun mix-ups, speaking for the user).",
+   "Effective length as defined in NoLiMa/RULER: the longest context at which the score stays above a set fraction (for example 85%) of the short-context score, measured on the project's own models and RP-like content.",
+   "Aptitude versus unreliability from repeated runs of the same scripted session: best-case score (90th percentile) and the spread (90th minus 10th percentile), as in the multi-turn paper.",
+   "Fixed-probe stability: the same persona or rule probe at set turns (for example every 10), scored deterministically (persona drift paper).",
+   "Retrieval quality for any retrieval layer: recall@k against the turn that holds the evidence, and QA accuracy conditioned on perfect versus actual retrieval, to separate retrieval from reading.",
+   "Cost per turn: input tokens and p95 latency per arm (Mem0 reports 26K vs 1.8K tokens and about 17s vs 1.4s).",
+   "Repetition rate by turn bucket (repeated n-grams or phrase counts), to test whether tics accumulate with history length."
+  ],
+  "topic": "memory"
+ }
+]

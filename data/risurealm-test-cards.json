@@ -1,0 +1,121 @@
+{
+ "about": "Public RisuRealm cards used as a varied test set (English and Korean). \"dev\" cards were used while building mechanisms; \"holdout\"/\"holdout2\" cards only for final numbers. Card texts, scenarios built from them and session texts are not included: they are third-party works. Fetch a card by id from realm.risuai.net.",
+ "cards": [
+  {
+   "id": "222e923e-fba2-4951-b226-a1a9a3e347df",
+   "name": "Conor",
+   "language": "en",
+   "genre": "1920s mafia, historical",
+   "split": "dev"
+  },
+  {
+   "id": "2331df80-6f45-473d-bd22-86053cfbc33d",
+   "name": "Narrator of the Slime Isekai",
+   "language": "en",
+   "genre": "isekai fantasy (player from Earth)",
+   "split": "dev"
+  },
+  {
+   "id": "7689ab2a-93ba-4353-bf5d-eaf65d3b3b1b",
+   "name": "Victorian Fantastic",
+   "language": "en",
+   "genre": "London 1888, occult (partial technology)",
+   "split": "holdout"
+  },
+  {
+   "id": "ae6741bc-b6e1-4aba-a21e-8a61f7e6771f",
+   "name": "The House Between Worlds",
+   "language": "en",
+   "genre": "modern fantasy, doors to other worlds",
+   "split": "holdout"
+  },
+  {
+   "id": "f8f6c80d1d2c02862d6cb494abaa4da56abbe03c7566e418da0c4bd8c685d3ad",
+   "name": "Joseon Simulator V1 - English",
+   "language": "en",
+   "genre": "Joseon Korea 1670, historical",
+   "split": "holdout"
+  },
+  {
+   "id": "06b0568c-8588-4a3d-8dcd-b124fc4cef1f",
+   "name": "조선영전록",
+   "language": "ko",
+   "genre": "Joseon, secret martial lineages",
+   "split": "dev"
+  },
+  {
+   "id": "74a55241-0722-48f3-adcc-ae6436181eb2",
+   "name": "무한의 도서관",
+   "language": "ko",
+   "genre": "library of all dimensions (a legitimately omniscient NPC)",
+   "split": "dev"
+  },
+  {
+   "id": "a42637be-12f5-45dc-b554-6d5be19c8078",
+   "name": "에렌디아 연대기",
+   "language": "ko",
+   "genre": "continental fantasy, reincarnation start",
+   "split": "holdout"
+  },
+  {
+   "id": "b6d244d8-8d68-4e7d-9957-f9d35fb06229",
+   "name": "Bluebird & Whiskey",
+   "language": "ko",
+   "genre": "sci-fi noir, Mars 2334",
+   "split": "dev"
+  },
+  {
+   "id": "efe94e98-2c33-45db-8c6b-b3bcfb81a7de",
+   "name": "Ronin Chronicles",
+   "language": "ko",
+   "genre": "Edo Japan, explicit information-asymmetry rules",
+   "split": "holdout"
+  },
+  {
+   "id": "c06f6d13-13b3-4c19-b64a-b521ab7ef716",
+   "name": "Isekai Hero's Cheat Skill 1.0",
+   "language": "en",
+   "genre": "JRPG isekai (player summoned from Earth)",
+   "split": "holdout2"
+  },
+  {
+   "id": "a963795b218ef6de7bf66e79e67ecae80ded2cf758d68869ab8714a92263bddb",
+   "name": "Marisol",
+   "language": "en",
+   "genre": "medieval fantasy, player summoned from Earth",
+   "split": "holdout2"
+  },
+  {
+   "id": "65d4b543-b5d2-4562-b9ae-d3d622c4acc5",
+   "name": "La Reina Gangs",
+   "language": "en",
+   "genre": "1870s American frontier (local player)",
+   "split": "holdout2"
+  },
+  {
+   "id": "648c1a72-ee0e-497e-9995-55cee86840a4",
+   "name": "Russell",
+   "language": "en",
+   "genre": "present-day NYC police (control)",
+   "split": "holdout2"
+  },
+  {
+   "id": "98fcc016-0175-4c06-ae09-57f075e2dd6d",
+   "name": "Annelis - Reverse Transfered Desuwa",
+   "language": "ko",
+   "genre": "reverse isekai: fantasy noble in present-day Tokyo",
+   "split": "holdout2"
+  },
+  {
+   "id": "3f7ac7bd-07f3-4d69-bdac-3a21b2421ccc",
+   "name": "던전 보스가 되었다",
+   "language": "ko",
+   "genre": "dark fantasy dungeon (local player)",
+   "split": "holdout2"
+  }
+ ],
+ "excluded": {
+  "count": 7,
+  "why": "not run: content-policy reasons (sexualised content involving minors) or unusable format"
+ }
+}
